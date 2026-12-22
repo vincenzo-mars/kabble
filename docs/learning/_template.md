@@ -1,3 +1,7 @@
+---
+tags: [concept]
+---
+
 # NN. Concept name
 
 ## Concept
@@ -23,6 +27,11 @@ Specs, RFCs or official definitions that govern it.
 ## In the project
 
 Links to the real files where it is applied (migrations, functions, tests).
+
+## Related
+
+- [Glossary term](../glossary/term.md)
+- [Technology](../technologies/tech.md)
 
 ## Sources
 
