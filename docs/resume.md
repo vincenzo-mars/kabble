@@ -4,8 +4,8 @@ Where to pick up the scaffolding work. Delete this file once the scaffold is mer
 
 ## State
 
-- Branch: `chore/scaffold` (from `develop`, from `main`). Local only, nothing committed, nothing pushed.
-- Verified green after step 10: `pnpm run lint`, `pnpm run check`, `pnpm exec vitest run`, `BASE_PATH=/phoebble pnpm run build`, `pnpm exec playwright test` (Chromium only).
+- Branch: `chore/scaffold` (from `develop`, from `main`), pushed; `develop` pushed. Scaffold committed, PR to `develop`.
+- Verified green after step 12: `pnpm run lint`, `pnpm run check`, `pnpm exec vitest run`, `BASE_PATH=/phoebble pnpm run build`, `pnpm exec playwright test` (Chromium only).
 
 ## Done: step 6, placeholder routes
 
@@ -37,13 +37,12 @@ Placeholders to revisit: mode slugs `solo` / `local`, difficulty `normal` in the
 
 `docs/architecture.md` (decisions and why). `AGENTS.md`: single source for agent rules (ownership, learning rules, structure, conventions, commands). `CLAUDE.md` = `@AGENTS.md` (Claude Code reads `AGENTS.md` natively only when no `CLAUDE.md` exists: the import makes it explicit).
 
-## Next: commit and PR
+## Next: merge the scaffold PR
 
-Set the repo git identity first, then commit via `/commit` and open a PR to `develop` via `/pr`. `develop` must exist on GitHub (push it) before the PR and for Dependabot.
+Check the first `ci.yml` run on the PR, fix on the branch if red, then merge to `develop`. Before the first merge to `main`: Pages source "GitHub Actions".
 
 ## Open items
 
-- Git identity in this repo does not match the expected context: set `user.name` / `user.email` before the first commit (git-guard blocks it otherwise).
 - Docker Desktop installed (CLI 29.10.2), daemon verified by `supabase start` (step 8).
 - Supabase cloud project to create: region Frankfurt, anonymous auth enabled. GitHub secrets and Pages source "GitHub Actions" to configure.
 - PWA deferred: blocking before the first release to friends. Reinstall `@vite-pwa/sveltekit` and re-check its docs then.
