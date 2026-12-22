@@ -6,10 +6,24 @@ Stack: Supabase (Postgres, Auth, Edge Functions on Deno, Realtime), GitHub Actio
 ## How we work
 
 - Pair programming: infrastructure (CLI, Docker, CI workflows, secrets) is prepared upfront; schema, policies and functions are written together, step by step, with the author at the keyboard.
-- Each concept gets its own file in this folder, created during the session that covers it, following [`_template.md`](./_template.md).
+- Each concept gets its own file in [`concepts/`](./concepts), created during the session that covers it, following [`_template.md`](./_template.md). Side topics that come up get a `deep-dive` note there too.
 - A concept is done only when its deliverable exists in the repo, not when it has been read about.
-- Every jargon term that comes up (e.g. stub, fallback) is added to [`glossary.md`](./glossary.md) with a short explanation and an authoritative source.
-- Every technology installed or integrated is added to [`technologies.md`](./technologies.md): what it is, what it does here, an authoritative source.
+- Every jargon term that comes up (e.g. stub, fallback) gets a note in [`glossary/`](./glossary) with a short explanation and an authoritative source.
+- Every technology installed or integrated gets a note in [`technologies/`](./technologies): what it is, what it does here, an authoritative source.
+
+## Notes as a graph (Obsidian)
+
+- One note per file, so each one is a node: `concepts/`, `glossary/`, `technologies/`.
+- Frontmatter `tags`: `concept`, `deep-dive`, `glossary`, `technology` (plus a category).
+- Every note ends with `## Related`: relative Markdown links (`../glossary/rls.md`), so they work both on GitHub and in Obsidian's graph. No orphan notes.
+- Open `docs/learning/` as an Obsidian vault; in Settings → Files and links turn off "Use [[Wikilinks]]" and set "New link format" to "Relative path to file". `.obsidian/` is git-ignored.
+
+## Deep dives
+
+- [SvelteKit env vars: public vs private](concepts/sveltekit-env-vars.md)
+- [CI job permissions](concepts/ci-job-permissions.md)
+- [Docker daemon on macOS](concepts/docker-daemon.md)
+- [Jobs: CI, background, cron](concepts/jobs.md)
 - Each session opens with 3 review questions on past concepts; when stuck, hints come in steps (concept, specific, skeleton) before any solution; meaningful commands are predicted before being run; security mechanisms are first seen failing, then fixed.
 - Sources are primary: official docs (PostgreSQL, Supabase, Deno, SvelteKit), standards (RFCs, WHATWG), OWASP Cheat Sheet Series, MDN. Blogs and tutorials only as a complement.
 

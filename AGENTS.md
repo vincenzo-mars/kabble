@@ -14,9 +14,10 @@ Pixel-art "find the shared symbol" game (SvelteKit 3 static site on GitHub Pages
 - **Predict before running:** before a meaningful command or query, ask what the author expects to happen.
 - **Break it on purpose:** show every security mechanism failing first (e.g. a table without RLS read by another user), then fix it.
 - Show every command run and every code change in chat.
-- Explain every jargon term on first use and add it to `docs/learning/glossary.md` (short, with an authoritative source).
-- Every technology installed or integrated goes into `docs/learning/technologies.md`: what, why, source.
-- Learning notes in English, extremely concise. One file per concept from `docs/learning/_template.md`.
+- Explain every jargon term on first use and add a note to `docs/learning/glossary/` (short, with an authoritative source).
+- Every technology installed or integrated gets a note in `docs/learning/technologies/`: what, why, source.
+- Learning notes in English, extremely concise. One file per concept in `docs/learning/concepts/` from `docs/learning/_template.md`; side topics as `deep-dive` notes.
+- Notes form an Obsidian graph: frontmatter `tags`, a `## Related` section with relative Markdown links, no orphans (see `docs/learning/README.md`).
 
 ## Structure
 
