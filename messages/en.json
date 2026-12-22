@@ -1,0 +1,18 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"app_title": "Phoebble",
+	"menu_play_solo": "Play solo",
+	"menu_play_local": "2 players",
+	"menu_leaderboard": "Leaderboard",
+	"menu_settings": "Settings",
+	"menu_privacy": "Privacy",
+	"back_home": "Back to menu",
+	"coming_soon": "Coming soon",
+	"play_title": "Mode: {mode}",
+	"leaderboard_title": "Leaderboard: {difficulty}",
+	"privacy_title": "Privacy",
+	"settings_title": "Settings",
+	"settings_language": "Language",
+	"language_it": "Italiano",
+	"language_en": "English"
+}

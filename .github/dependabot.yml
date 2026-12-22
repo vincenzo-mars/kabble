@@ -1,0 +1,20 @@
+# Weekly grouped updates, one PR per ecosystem, opened against develop (git-flow).
+version: 2
+updates:
+  - package-ecosystem: npm # also covers pnpm (pnpm-lock.yaml)
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      dependencies:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
