@@ -1,0 +1,59 @@
+# Phoebble: agent instructions
+
+Pixel-art "find the shared symbol" game (SvelteKit 3 static site on GitHub Pages + Supabase). Two goals: ship the game to friends, and let the author learn backend basics. Decisions and why: `docs/architecture.md`. Learning path: `docs/learning/README.md`.
+
+## Ownership
+
+- **Game logic belongs to the author.** Never propose algorithms, state models, rules, levels or scoring for `src/lib/game/`. Review only when asked.
+- **Backend is pair work, author at the keyboard.** Schema, RLS, SQL functions and Edge Functions are written together, following `docs/learning/README.md`. Infrastructure and config may be prepared upfront.
+
+## Learning rules
+
+- **Session-start review:** before resuming work, ask 3 quick questions on concepts already covered.
+- **Hint ladder:** when the author is stuck: conceptual hint, then specific hint, then code skeleton; full solution only on request.
+- **Predict before running:** before a meaningful command or query, ask what the author expects to happen.
+- **Break it on purpose:** show every security mechanism failing first (e.g. a table without RLS read by another user), then fix it.
+- Show every command run and every code change in chat.
+- Explain every jargon term on first use and add it to `docs/learning/glossary.md` (short, with an authoritative source).
+- Every technology installed or integrated goes into `docs/learning/technologies.md`: what, why, source.
+- Learning notes in English, extremely concise. One file per concept from `docs/learning/_template.md`.
+
+## Structure
+
+```
+src/lib/game/      pure game core (author's): ESLint forbids Svelte, $app, Supabase, i18n imports
+src/lib/styles/    tokens.css: palette, spacing (4px grid), type
+src/lib/assets/    app images and audio (CC BY-NC, see assets/LICENSE)
+src/routes/        pages; dynamic routes have prerender = false (served by the 404.html fallback)
+messages/          i18n texts it/en (Paraglide); never hardcode UI strings
+supabase/          local config (config.jsonc), later migrations, tests, functions
+assets/            source art; third-party/ lists external assets and their licenses
+docs/              architecture.md, resume.md (scaffold progress), learning/
+```
+
+## Conventions
+
+- Links: `resolve()` from `$app/paths` in pathname form (`resolve('settings/')`) to keep base path and trailing slash.
+- Styles: scoped CSS using `var(--...)` tokens only. The accent red is for large text and UI, not body text (contrast 3.6:1).
+- Errors: no monitoring service; `src/hooks.client.ts` logs unexpected errors to the console.
+- Never commit secrets; only `PUBLIC_*` env vars reach the browser (see `.env.example`).
+
+## Commands
+
+```sh
+pnpm dev                         # dev server, http://localhost:5173
+pnpm run build                   # also regenerates Paraglide types needed by lint and check
+pnpm run lint                    # prettier --check + eslint
+pnpm run check                   # svelte-check (types)
+pnpm exec vitest run             # unit + component tests
+pnpm exec playwright test        # E2E, Chromium only (avoid `pnpm test:e2e`: installs every browser)
+pnpm exec supabase start | stop  # local backend, needs Docker Desktop running
+```
+
+## Git
+
+git-flow: work branches from `develop`, PRs to `develop`, `main` deploys to Pages. Conventional commits in English.
+
+## Commit
+
+The runner is pnpm, not npm. Format and lint with the project scripts on the whole repo: `pnpm run format`, then `pnpm run lint` and `pnpm run check` (run `pnpm run build` first on a fresh clone: it generates the Paraglide types).
