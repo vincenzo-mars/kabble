@@ -14,5 +14,22 @@
 	"settings_title": "Settings",
 	"settings_language": "Language",
 	"language_it": "Italiano",
-	"language_en": "English"
+	"language_en": "English",
+	"rush_title": "Rush",
+	"rush_pick_level": "Choose a level",
+	"level_easy": "Easy",
+	"level_normal": "Normal",
+	"level_hard": "Hard",
+	"level_kareniano": "Kareniano",
+	"rush_level_details": "{symbols} symbols, {seconds} s",
+	"rush_best": "Best: {best}",
+	"rush_score": "Score",
+	"rush_time_left": "Time left",
+	"rush_target": "Target",
+	"rush_hand": "Your card",
+	"rush_over": "Time's up",
+	"rush_result": "Score: {score}",
+	"rush_new_best": "New best!",
+	"rush_replay": "Play again",
+	"rush_change_level": "Change level"
 }

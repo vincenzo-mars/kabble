@@ -8,7 +8,7 @@
 <nav>
 	<ul>
 		<!-- Pathname form (no leading slash) keeps the trailing slash required by trailingSlash: 'always'. -->
-		<li><a href={resolve('play/solo/')}>{m.menu_play_solo()}</a></li>
+		<li><a href={resolve('play/rush/')}>{m.menu_play_solo()}</a></li>
 		<li><a href={resolve('play/local/')}>{m.menu_play_local()}</a></li>
 		<!-- Placeholder difficulty: the real levels are defined with the game mechanics. -->
 		<li><a href={resolve('leaderboard/normal/')}>{m.menu_leaderboard()}</a></li>

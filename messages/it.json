@@ -14,5 +14,22 @@
 	"settings_title": "Impostazioni",
 	"settings_language": "Lingua",
 	"language_it": "Italiano",
-	"language_en": "English"
+	"language_en": "English",
+	"rush_title": "Rush",
+	"rush_pick_level": "Scegli il livello",
+	"level_easy": "Facile",
+	"level_normal": "Normale",
+	"level_hard": "Difficile",
+	"level_kareniano": "Kareniano",
+	"rush_level_details": "{symbols} simboli, {seconds} s",
+	"rush_best": "Record: {best}",
+	"rush_score": "Punti",
+	"rush_time_left": "Tempo rimasto",
+	"rush_target": "Bersaglio",
+	"rush_hand": "La tua card",
+	"rush_over": "Tempo scaduto",
+	"rush_result": "Punti: {score}",
+	"rush_new_best": "Nuovo record!",
+	"rush_replay": "Rigioca",
+	"rush_change_level": "Cambia livello"
 }
