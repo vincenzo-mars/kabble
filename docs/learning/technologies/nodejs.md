@@ -11,3 +11,4 @@ Source: [Node.js docs](https://nodejs.org/docs/latest/api/)
 
 - [pnpm](pnpm.md)
 - [Vite](vite.md)
+- [Event loop](../glossary/event-loop.md)
