@@ -16,3 +16,4 @@ Sources:
 ## Related
 
 - [Node.js](../technologies/nodejs.md)
+- [requestAnimationFrame](request-animation-frame.md)
