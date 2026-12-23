@@ -1,6 +1,6 @@
 # Phoebble
 
-Pixel-art "find the shared symbol" game for friends: solo endless against the clock, 2 players on one screen, online versus later. Mobile first, playable on desktop.
+Pixel-art "find the shared symbol" game for friends: solo against the clock or the CPU, 2 players on one screen, online versus later. Mobile first, playable on desktop.
 
 Live: <https://vincenzo-mars.github.io/phoebble/>
 
@@ -66,6 +66,7 @@ Two asset folders, on purpose:
 ## Docs
 
 - [`docs/architecture.md`](docs/architecture.md): decisions and why.
+- [`docs/game-design.md`](docs/game-design.md): modes and rules; deferred ideas in [`docs/upgrades.md`](docs/upgrades.md).
 - [`docs/learning/`](docs/learning/README.md): backend learning path.
 - [`AGENTS.md`](AGENTS.md): rules for coding agents.
 
