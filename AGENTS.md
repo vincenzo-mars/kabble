@@ -30,7 +30,7 @@ src/routes/        pages; dynamic routes have prerender = false (served by the 4
 messages/          i18n texts it/en (Paraglide); never hardcode UI strings
 supabase/          local config (config.jsonc), later migrations, tests, functions
 assets/            source art; third-party/ lists external assets and their licenses
-docs/              architecture.md, resume.md (scaffold progress), learning/
+docs/              architecture.md, game-design.md (rules), upgrades.md (deferred ideas), resume.md (scaffold progress), learning/
 ```
 
 ## Conventions

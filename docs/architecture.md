@@ -6,7 +6,7 @@ Decisions and why. Update this file when a decision changes.
 
 - Pixel-art "find the shared symbol" game. Original name, symbols and art; the mechanic is inspired by Dobble (an Asmodee trademark), nothing of it is reused.
 - Mobile first, touch, portrait; playable on desktop.
-- Modes: solo endless against the clock and 2 players on one screen first; online versus later, planned only structurally.
+- Modes: Solo (Rush and Infinita against the clock first, then Classica against the CPU), then Versus with 2 players on one screen; online versus later, planned only structurally. Rules: `docs/game-design.md`.
 - Global leaderboard per difficulty, one best score per player, visible to friends.
 - Game mechanics, levels and rules are designed by the author (see `AGENTS.md`).
 
