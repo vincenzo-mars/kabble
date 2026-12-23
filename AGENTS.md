@@ -25,6 +25,7 @@ Pixel-art "find the shared symbol" game (SvelteKit 3 static site on GitHub Pages
 src/lib/game/      pure game core (author's): ESLint forbids Svelte, $app, Supabase, i18n imports
 src/lib/styles/    tokens.css: palette, spacing (4px grid), type
 src/lib/assets/    app images and audio (CC BY-NC, see assets/LICENSE)
+src/lib/mock/      temporary placeholders (emoji symbols); delete when real art lands
 src/routes/        pages; dynamic routes have prerender = false (served by the 404.html fallback)
 messages/          i18n texts it/en (Paraglide); never hardcode UI strings
 supabase/          local config (config.jsonc), later migrations, tests, functions
