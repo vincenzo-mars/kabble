@@ -4,7 +4,7 @@ Pixel-art "find the shared symbol" game (SvelteKit 3 static site on GitHub Pages
 
 ## Ownership
 
-- **Game logic belongs to the author.** Never propose algorithms, state models, rules, levels or scoring for `src/lib/game/`. Review only when asked.
+- **Game rules belong to the author; code is written together.** Rules, levels and scoring are the author's decisions (`docs/game-design.md`): ask, never decide them. The code in `src/lib/game/` implements them and may be written by the agent.
 - **Backend is pair work, author at the keyboard.** Schema, RLS, SQL functions and Edge Functions are written together, following `docs/learning/README.md`. Infrastructure and config may be prepared upfront.
 
 ## Learning rules
@@ -22,7 +22,9 @@ Pixel-art "find the shared symbol" game (SvelteKit 3 static site on GitHub Pages
 ## Structure
 
 ```
-src/lib/game/      pure game core (author's): ESLint forbids Svelte, $app, Supabase, i18n imports
+src/lib/game/      pure game core (rules in docs/game-design.md): ESLint forbids Svelte, $app, Supabase, i18n imports
+src/lib/ui/        game components (cards, time bar, mode screens) and symbol layout
+src/lib/storage/   browser storage (local best scores)
 src/lib/styles/    tokens.css: palette, spacing (4px grid), type
 src/lib/assets/    app images and audio (CC BY-NC, see assets/LICENSE)
 src/lib/mock/      temporary placeholders (emoji symbols); delete when real art lands
@@ -35,6 +37,7 @@ docs/              architecture.md, game-design.md (rules), upgrades.md (deferre
 
 ## Conventions
 
+- Imports: `#lib/...` paths need the file extension (`#lib/game/rush.ts`, `#lib/paraglide/messages.js`).
 - Links: `resolve()` from `$app/paths` in pathname form (`resolve('settings/')`) to keep base path and trailing slash.
 - Styles: scoped CSS using `var(--...)` tokens only. The accent red is for large text and UI, not body text (contrast 3.6:1).
 - Errors: no monitoring service; `src/hooks.client.ts` logs unexpected errors to the console.

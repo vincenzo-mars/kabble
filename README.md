@@ -49,6 +49,9 @@ pnpm exec supabase stop
 
 ```
 src/lib/game/      pure game core, framework-free
+src/lib/ui/        game components and symbol layout
+src/lib/storage/   local best scores
+src/lib/mock/      placeholder emoji symbols
 src/lib/styles/    design tokens
 src/lib/assets/    images and audio imported by the code
 src/routes/        pages
