@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { resolve } from '$app/paths';
+	import { VERSUS_END } from '#lib/game/presets.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { browserStorage } from '#lib/storage/best.ts';
 	import { cleanName, NAME_MAX, readName, saveName } from '#lib/storage/name.ts';
@@ -131,12 +132,41 @@
 					</li>
 				</ul>
 			</section>
+			<!-- Versus: the same sheet, for two players on one phone. -->
+			<section class="group" aria-labelledby="versus" style:--wash={wash(ART_SLICES.versus[0])}>
+				<h2 id="versus" class="group-label" style:--wash={wash(ART_SLICES.buttons[0] + 1)}>
+					{m.menu_play_local()}
+				</h2>
+				<ul class="pair">
+					<li>
+						<PaperButton
+							tone="action"
+							tilt={1.5}
+							art={paint(ART_SLICES.levels[0])}
+							href={resolve('versus/race/')}
+						>
+							<strong class="mode">{m.menu_race()}</strong>
+							<span class="hint">
+								{m.menu_race_hint({ points: VERSUS_END.race.points })}
+							</span>
+						</PaperButton>
+					</li>
+					<li>
+						<PaperButton
+							tone="action"
+							tilt={-1.5}
+							art={paint(ART_SLICES.levels[0] + 1)}
+							href={resolve('versus/timed/')}
+						>
+							<strong class="mode">{m.menu_timed()}</strong>
+							<span class="hint">
+								{m.menu_timed_hint({ seconds: VERSUS_END.timed.durationMs / 1000 })}
+							</span>
+						</PaperButton>
+					</li>
+				</ul>
+			</section>
 			<ul class="others">
-				<li>
-					<PaperButton tilt={1} art={paint(ART_SLICES.buttons[0] + 1)} soon={m.coming_soon()}>
-						{m.menu_play_local()}
-					</PaperButton>
-				</li>
 				<li>
 					<PaperButton tilt={-0.5} art={paint(ART_SLICES.buttons[0] + 2)} soon={m.coming_soon()}>
 						{m.menu_leaderboard()}
@@ -310,5 +340,12 @@
 		font-size: 14px;
 		font-weight: 400;
 		line-height: 1.25;
+	}
+
+	/* Short screens (small phones in Safari): the menu fits without the hints, the names stay. */
+	@media (max-height: 760px) {
+		.hint {
+			display: none;
+		}
 	}
 </style>

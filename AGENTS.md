@@ -23,7 +23,7 @@ Paper-collage "find the shared symbol" game (SvelteKit 3 static site on GitHub P
 
 ```
 src/lib/game/      pure game core (rules in docs/game-design.md): ESLint forbids Svelte, $app, Supabase, i18n imports
-src/lib/ui/        game components (cards, time bar, PilaGame for Rush and Infinita), Wordmark and CornerBushes (mounted once by the layout, shared state in scene.svelte.ts), shared Screen, PaperButton and IconButton, symbols (art, names, measured reach), symbol layout, motion, sound and menu music (audio.ts plays, sound.svelte.ts holds the on/off switch)
+src/lib/ui/        game components (cards, time bar, countdown, score flower, PilaGame for Rush and Infinita, VersusGame for the split screen), Wordmark and CornerBushes (mounted once by the layout, shared state in scene.svelte.ts), shared Screen, PaperButton and IconButton, symbols (art, names, measured reach), symbol layout, motion, sound and menu music (audio.ts plays, sound.svelte.ts holds the on/off switch)
 src/lib/storage/   browser storage (local best scores, player name, sound on/off)
 src/lib/styles/    tokens.css: paper palette, pastels by meaning, spacing (4px grid), shadows, motion, type
 src/lib/assets/    app images and audio (CC BY-NC, see assets/LICENSE); symbols/ holds 320px AVIF copies of assets/symbols/
@@ -38,7 +38,7 @@ docs/              architecture.md, game-design.md (rules), upgrades.md (deferre
 
 - Imports: `#lib/...` paths need the file extension (`#lib/game/pila.ts`, `#lib/paraglide/messages.js`).
 - Links: `resolve()` from `$app/paths` in pathname form (`resolve('settings/')`) to keep base path and trailing slash.
-- Styles: scoped CSS using `var(--...)` tokens only (`src/lib/styles/tokens.css`). Text is always ink; pastels are fills under it, never text color. Only exceptions: painted PaperButtons (`art`), the page title label in `Screen.svelte` and the home's Solo label, white text over `--color-scrim`; the white number on the gold record trophy (`PilaGame.svelte`). Shared screen pieces: `Screen.svelte`, `PaperButton.svelte`, `IconButton.svelte`.
+- Styles: scoped CSS using `var(--...)` tokens only (`src/lib/styles/tokens.css`). Text is always ink; pastels are fills under it, never text color. Only exceptions: painted PaperButtons (`art`), the page title label in `Screen.svelte` and the home's group labels (Solo, Versus), white text over `--color-scrim`; the white number on the gold record trophy (`PilaGame.svelte`). Shared screen pieces: `Screen.svelte`, `PaperButton.svelte`, `IconButton.svelte`.
 - Errors: no monitoring service; `src/hooks.client.ts` logs unexpected errors to the console.
 - Never commit secrets; only `PUBLIC_*` env vars reach the browser (see `.env.example`).
 

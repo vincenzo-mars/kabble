@@ -9,18 +9,30 @@
 		lowAt?: number;
 		/** Watercolor drawing the strip is painted with; empty until the browser picks it. */
 		art?: string;
+		/** Just the stopwatch with the seconds, without the strip. */
+		bare?: boolean;
 	}
 
-	let { fraction, seconds, label, warnAt = 10, lowAt = 5, art = '' }: Props = $props();
+	let {
+		fraction,
+		seconds,
+		label,
+		warnAt = 10,
+		lowAt = 5,
+		art = '',
+		bare = false
+	}: Props = $props();
 
 	const tone = $derived(seconds <= lowAt ? 'low' : seconds <= warnAt ? 'warn' : 'ok');
 	const wash = $derived(art ? `url(${art})` : 'none');
 </script>
 
-<div class={['bar', tone]} role="timer" aria-label={label}>
-	<div class="track">
-		<div class="strip" style:--left={`${fraction * 100}%`} style:--wash={wash}></div>
-	</div>
+<div class={['bar', tone, { bare }]} role="timer" aria-label={label}>
+	{#if !bare}
+		<div class="track">
+			<div class="strip" style:--left={`${fraction * 100}%`} style:--wash={wash}></div>
+		</div>
+	{/if}
 	<span class="clock">
 		<svg viewBox="0 0 48 52" aria-hidden="true">
 			<rect x="19" y="1" width="10" height="7" rx="2" />
@@ -70,6 +82,11 @@
 			calc(var(--left) - 2px) 100%,
 			0 100%
 		);
+	}
+
+	/* The stopwatch alone, in the flow. */
+	.bare .clock {
+		position: static;
 	}
 
 	/* A filled stopwatch with the seconds inside, over the start of the strip. */
