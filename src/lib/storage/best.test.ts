@@ -20,11 +20,17 @@ describe('best score', () => {
 		expect(readBest(storage, 'rush', 'normal')).toBe(7);
 	});
 
+	it('never counts 0 as a record', () => {
+		const storage = memoryStorage();
+		expect(saveBest(storage, 'rush', 'easy', 0)).toBe(false);
+		expect(readBest(storage, 'rush', 'easy')).toBeNull();
+	});
+
 	it('keeps levels apart and ignores corrupted values', () => {
 		const storage = memoryStorage();
 		saveBest(storage, 'rush', 'easy', 9);
 		expect(readBest(storage, 'rush', 'hard')).toBeNull();
-		storage.setItem('phoebble:best:rush:hard', 'oops');
+		storage.setItem('kabble:best:rush:hard', 'oops');
 		expect(readBest(storage, 'rush', 'hard')).toBeNull();
 	});
 });
