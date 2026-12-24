@@ -5,12 +5,13 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import doodles from '#lib/assets/doodles.jpg';
-	import favicon from '#lib/assets/favicon.svg';
 	import '@fontsource-variable/nunito';
 	import '@fontsource/patrick-hand';
 	import '#lib/styles/tokens.css';
 	import CornerBushes from '#lib/ui/CornerBushes.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
+	import InstallHelp from '#lib/ui/InstallHelp.svelte';
+	import { initInstall, install, promptInstall } from '#lib/ui/install.svelte.ts';
 	import { ART_SLICES, scene } from '#lib/ui/scene.svelte.ts';
 	import { initSound, menuMusic, setMuted, sound } from '#lib/ui/sound.svelte.ts';
 	import { SYMBOLS } from '#lib/ui/symbols.ts';
@@ -25,8 +26,15 @@
 	// Once per page load, after the prerendered page is live: the same drawings follow every page.
 	onMount(() => {
 		scene.art = shuffle(SYMBOLS, Math.random);
-		return initSound();
+		const stopSound = initSound();
+		const stopInstall = initInstall();
+		return () => {
+			stopSound();
+			stopInstall();
+		};
 	});
+
+	let installHelp = $state(false);
 
 	// The music plays under the menus, leaves for the match and comes back slowly after it.
 	let lastStage: typeof stage | null = null;
@@ -40,10 +48,6 @@
 		document.documentElement.lang = getLocale();
 	});
 </script>
-
-<svelte:head>
-	<link rel="icon" href={favicon} />
-</svelte:head>
 
 <div class="backdrop" aria-hidden="true" style:background-image={`url(${doodles})`}></div>
 
@@ -69,8 +73,18 @@
 		/>
 	</div>
 	{@render children()}
-	<!-- The dedication under every menu; the sound switch everywhere, matches included. -->
+	<!-- The install button and the dedication under every menu; the sound switch everywhere, matches included. -->
 	<footer class={['foot', { away: stage === 'game' }]}>
+		{#if stage !== 'game' && install.mode !== 'none'}
+			<span class="install">
+				<IconButton
+					icon="install"
+					label={m.install()}
+					bare
+					onclick={() => (install.mode === 'prompt' ? promptInstall() : (installHelp = true))}
+				/>
+			</span>
+		{/if}
 		{#if stage !== 'game'}<p class="dedication">{m.dedication()}</p>{/if}
 		<span class="sound">
 			<IconButton
@@ -83,6 +97,8 @@
 		</span>
 	</footer>
 </div>
+
+<InstallHelp open={installHelp} onclose={() => (installHelp = false)} />
 
 <style>
 	/* The wordmark on top, the page under it filling the rest of the screen, the footer at the bottom. */
@@ -125,7 +141,7 @@
 		transition: visibility var(--duration-stage);
 	}
 
-	/* The dedication centered, the sound switch at the bottom right. */
+	/* The install button at the bottom left, the dedication centered, the sound switch at the bottom right. */
 	.foot {
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
@@ -156,6 +172,11 @@
 		font-family: var(--font-hand);
 		font-size: 18px;
 		opacity: 0.7;
+	}
+
+	.install {
+		grid-column: 1;
+		justify-self: start;
 	}
 
 	.sound {
