@@ -4,7 +4,9 @@ tags: [glossary]
 
 # Design token
 
-A named design value (color, spacing, font) defined once and reused everywhere, here as CSS custom properties in `src/lib/styles/tokens.css` (`var(--color-bg)`). Change the token, the whole UI follows.
+A named design value (color, spacing, font, easing) defined once and reused everywhere, here as CSS custom properties in `src/lib/styles/tokens.css` (`var(--color-paper)`). Change the token, the whole UI follows.
+
+Two layers: raw values (`--color-mint`) and meanings (`--color-success: var(--color-mint)`). Components use the meaning, so a palette change does not touch them.
 
 Sources:
 
@@ -14,3 +16,5 @@ Sources:
 ## Related
 
 - [Contrast ratio](contrast-ratio.md)
+- [SVG filter](svg-filter.md)
+- [Fontsource](../technologies/fontsource.md)

@@ -1,6 +1,6 @@
 # Backend learning path
 
-Backend concepts explored through Phoebble, in the order the project makes you meet them.
+Backend concepts explored through Ka'bble, in the order the project makes you meet them.
 Stack: Supabase (Postgres, Auth, Edge Functions on Deno, Realtime), GitHub Actions.
 
 ## How we work

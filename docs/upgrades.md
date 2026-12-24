@@ -9,12 +9,16 @@ Ideas set aside for later versions. Current rules: [`game-design.md`](game-desig
 
 ## Symbol pool
 
-- Grow the global pool from 32 (minimum for 12 symbols per card) to **40**, so new cards are less forced in the largest mode.
+- Grow the global pool from 35 drawings (Kareniano draws 32) to **40**, so new cards are less forced in the largest mode.
 
 ## Modes
 
 - **Plus mode, tinted symbols**: a CSS color overlay changes a symbol's color between cards, so the same shape is harder to spot. Identity stays the shape.
 
-## Art
+## Pages
 
-- Free rotation is fine with emoji; when the pixel art lands, check it: rotations other than multiples of 90° resample pixels and blur them. Fallback: 90° steps.
+- **Privacy**: write the text and bring back its menu entry before the first public release (the route `/privacy/` exists, unlinked).
+
+## Look
+
+- **Dark theme ("paper at night")**: anthracite paper with muted pastels, following `prefers-color-scheme`. Needs its own palette and contrast check.

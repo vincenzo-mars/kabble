@@ -11,3 +11,4 @@ Source: [Vitest docs](https://vitest.dev/guide/)
 
 - [Vite](vite.md)
 - [Playwright](playwright.md)
+- [PRNG](../glossary/prng.md)

@@ -15,3 +15,4 @@ Source: [Supabase docs, Architecture](https://supabase.com/docs/guides/getting-s
 - [RLS (Row Level Security)](../glossary/rls.md)
 - [@supabase/supabase-js](supabase-js.md)
 - [Supabase CLI](supabase-cli.md)
+- [localStorage](../glossary/local-storage.md)

@@ -11,3 +11,5 @@ Source: [Svelte docs](https://svelte.dev/docs/svelte/overview)
 
 - [SvelteKit](sveltekit.md)
 - [svelte-check](svelte-check.md)
+- [prefers-reduced-motion](../glossary/prefers-reduced-motion.md)
+- [Spring animation](../glossary/spring-animation.md)

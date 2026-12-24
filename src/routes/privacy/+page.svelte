@@ -1,8 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
+	import IconButton from '#lib/ui/IconButton.svelte';
+	import Screen from '#lib/ui/Screen.svelte';
 </script>
 
-<h1>{m.privacy_title()}</h1>
-<!-- Privacy text to be written before the first release. -->
-<a href={resolve('/')}>{m.back_home()}</a>
+<Screen title={m.privacy_title()}>
+	<!-- Privacy text to be written before the first release. -->
+	{#snippet corner()}
+		<IconButton icon="back" small href={resolve('/')} label={m.back_home()} />
+	{/snippet}
+</Screen>
