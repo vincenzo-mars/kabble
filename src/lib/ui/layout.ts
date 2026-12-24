@@ -5,21 +5,74 @@ export interface Slot {
 	y: number;
 	/** Radius of the touch area. Diameter in px = r * card diameter in px. */
 	r: number;
-	/** Glyph size as a fraction of the touch area: sizes vary a lot (docs/game-design.md). */
+	/** Glyph size within the touch area, 0.95..1: the variety comes from the radii (docs/game-design.md). */
 	scale: number;
 	rotation: number;
 }
 
-/** Touch area of at least 44 px on a card of about 300 px (small phones): 0.15 * 300 = 45. */
-export const MIN_R = 0.15;
-/** Keep symbols inside the stepped border. */
-const EDGE = 0.9;
+/** Touch area of at least 44 px on a card of about 300 px (small phones): 0.17 * 300 = 51. */
+export const MIN_R = 0.17;
+/** The sticker edge (0.04em per side) widens the drawing's reach by 8%. */
+export const STICKER = 1.08;
+/** Reach of a drawing that fills its whole square box: half the diagonal. */
+export const SQUARE_REACH = Math.SQRT1_2;
+/** Alpha above this counts as drawing: fainter pixels give a sticker edge too faint to matter. */
+const OPAQUE = 24;
+
+/**
+ * Side of a drawing's square box, as a fraction of the card width. `reach` is how far the drawing
+ * gets from the box center, as a fraction of the side: turned at any angle it sweeps a circle of
+ * radius side * reach * STICKER = r * scale, inside its own slot. Slots never overlap, so drawings
+ * never overlap, and round drawings (small reach) get a bigger box than square ones.
+ */
+export function glyphSide(slot: Pick<Slot, 'r' | 'scale'>, reach: number): number {
+	return (slot.r * slot.scale) / (2 * reach * STICKER);
+}
+
+/**
+ * Farthest opaque pixel corner from the image center, as a fraction of the image's longer side
+ * (the side `object-fit: contain` stretches to the box). `alpha` holds one byte per pixel.
+ */
+export function alphaReach(alpha: ArrayLike<number>, width: number, height: number): number {
+	const cx = width / 2;
+	const cy = height / 2;
+	let reach = 0;
+	for (let y = 0; y < height; y++) {
+		const dy = Math.max(Math.abs(y - cy), Math.abs(y + 1 - cy));
+		for (let x = 0; x < width; x++) {
+			if (alpha[y * width + x] <= OPAQUE) continue;
+			const dx = Math.max(Math.abs(x - cx), Math.abs(x + 1 - cx));
+			reach = Math.max(reach, Math.hypot(dx, dy));
+		}
+	}
+	return reach / Math.max(width, height);
+}
+
+/** Keep symbols inside the card's edge. */
+const EDGE = 0.94;
 const GAP = 0.015;
 const TRIES = 400;
 const RESTARTS = 60;
+/** Size tiers, as multiples of the base radius: a couple of big symbols, a few medium, the rest small. */
+const BIG = { count: 2, factor: 1.6, max: 0.4 };
+const MEDIUM = { share: 0.3, factor: 1 };
+const SMALL_FACTOR = 0.75;
 
-function maxR(n: number): number {
-	return Math.max(MIN_R, Math.sqrt(0.36 / n));
+/** Base radius: n equal discs of this size fill about FILL of the card. */
+const FILL = 0.44;
+function baseR(n: number): number {
+	return Math.sqrt(FILL / n);
+}
+
+/** Radii from largest to smallest, each tier jittered down by up to 10%; big ones capped so they always fit. */
+function radii(n: number, random: () => number): number[] {
+	const b = baseR(n);
+	const medium = Math.round(n * MEDIUM.share);
+	return Array.from({ length: n }, (_, i) => {
+		const factor =
+			i < BIG.count ? BIG.factor : i < BIG.count + medium ? MEDIUM.factor : SMALL_FACTOR;
+		return Math.min(BIG.max, Math.max(MIN_R, b * factor * (0.9 + random() * 0.1)));
+	}).sort((a, c) => c - a);
 }
 
 function fits(slot: Slot, placed: Slot[]): boolean {
@@ -28,11 +81,8 @@ function fits(slot: Slot, placed: Slot[]): boolean {
 }
 
 function attempt(n: number, random: () => number): Slot[] | null {
-	const radii = Array.from({ length: n }, () => MIN_R + random() * (maxR(n) - MIN_R)).sort(
-		(a, b) => b - a
-	);
 	const placed: Slot[] = [];
-	for (const r of radii) {
+	for (const r of radii(n, random)) {
 		let slot: Slot | null = null;
 		for (let i = 0; i < TRIES && !slot; i++) {
 			const angle = random() * 2 * Math.PI;
@@ -41,7 +91,7 @@ function attempt(n: number, random: () => number): Slot[] | null {
 				x: Math.cos(angle) * distance,
 				y: Math.sin(angle) * distance,
 				r,
-				scale: 0.55 + random() * 0.45,
+				scale: 0.95 + random() * 0.05,
 				rotation: random() * 360
 			};
 			if (fits(candidate, placed)) slot = candidate;
@@ -52,10 +102,12 @@ function attempt(n: number, random: () => number): Slot[] | null {
 	return placed;
 }
 
-/** Fallback when random placement keeps failing: one ring plus the center. */
+/** Fallback when random placement keeps failing: one ring plus the center, as large as fits. */
 function ring(n: number, random: () => number): Slot[] {
 	const outer = n - 1;
-	const r = Math.min(MIN_R, (EDGE * Math.sin(Math.PI / outer)) / (1 + Math.sin(Math.PI / outer)));
+	const sin = Math.sin(Math.PI / outer);
+	// Neighbours on the ring and the center disc both keep GAP.
+	const r = Math.min((EDGE * sin - GAP / 2) / (1 + sin), (EDGE - GAP) / 3);
 	const slots: Slot[] = [{ x: 0, y: 0, r, scale: 1, rotation: random() * 360 }];
 	for (let i = 0; i < outer; i++) {
 		const angle = (i / outer) * 2 * Math.PI;

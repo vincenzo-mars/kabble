@@ -1,21 +1,25 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
+	import { fade } from 'svelte/transition';
 	import type { Card } from '#lib/game/cards.ts';
-	import type { Slot } from './layout';
-	import { pixelCircle } from './pixel-circle';
+	import { glyphSide, type Slot } from './layout';
+	import { reachOf, type SymbolArt } from './symbols';
 
 	interface Props {
 		symbols: Card;
 		slots: Slot[];
-		glyphs: readonly string[];
+		art: readonly SymbolArt[];
 		label: string;
 		/** Without it the card is display only (the target). */
 		onTap?: (symbol: number) => void;
+		/** The target gets a watercolor ring inside its edge, so it never reads as the player's card. */
+		variant?: 'hand' | 'target';
+		/** Resting tilt in degrees. */
+		tilt?: number;
 		frozen?: boolean;
-		/** Shown over a frozen card (seconds left). */
-		frozenText?: string;
-		wrong?: number | null;
+		/** Freeze left, 1 at the wrong tap down to 0: the ring around the snowflake thaws with it. */
+		frozenFraction?: number;
 		found?: number | null;
 		/** Increment to play the shake animation. */
 		shake?: number;
@@ -24,25 +28,32 @@
 	let {
 		symbols,
 		slots,
-		glyphs,
+		art,
 		label,
 		onTap,
+		variant = 'hand',
+		tilt = 0,
 		frozen = false,
-		frozenText = '',
-		wrong = null,
+		frozenFraction = 0,
 		found = null,
 		shake = 0
 	}: Props = $props();
 
-	const shape = pixelCircle();
 	const items = $derived(
 		symbols.map((symbol, i) => {
-			const { x, y, r, scale, rotation } = slots[i];
-			const style = `left:${(x + 1) * 50}%;top:${(y + 1) * 50}%;width:${r * 100}%;--size:${r * scale * 72}cqi;--rotation:${rotation}deg`;
+			const slot = slots[i];
+			const { x, y, r, rotation } = slot;
+			const side = glyphSide(slot, reachOf(symbol)) * 100;
+			const style = `left:${(x + 1) * 50}%;top:${(y + 1) * 50}%;width:${r * 100}%;--size:${side}cqi;--rotation:${rotation}deg`;
 			return { symbol, style };
 		})
 	);
 	let card: HTMLElement;
+
+	/** Unique per card: the ring's filter is looked up by id in the whole page. */
+	const ringId = $props.id();
+	/** A different brush stroke on every target. */
+	const ringSeed = Math.floor(Math.random() * 1000);
 
 	// Shake only when the counter changes, not when a new card mounts with an old value.
 	let shaken = untrack(() => shake);
@@ -55,59 +66,127 @@
 			{ duration: 300 }
 		);
 	});
+
+	// Touch and mouse fire on press, not on release: faster in a timed game.
+	function press(event: PointerEvent, symbol: number) {
+		if (event.button !== 0) return;
+		event.preventDefault();
+		onTap?.(symbol);
+	}
+
+	// Keyboard (Enter, Space) still activates through click, which has detail 0.
+	function key(event: MouseEvent, symbol: number) {
+		if (event.detail === 0) onTap?.(symbol);
+	}
 </script>
 
-<div class={['card', { frozen }]} bind:this={card} role="group" aria-label={label}>
-	<div class="border" style:clip-path={shape}></div>
-	<div class="face" style:clip-path={shape}></div>
+<div
+	class={['card', variant, { frozen }]}
+	bind:this={card}
+	style:--tilt={`${tilt}deg`}
+	role="group"
+	aria-label={label}
+>
+	{#if variant === 'target'}
+		<!-- A round brush stroke: layered strokes for the wash and its darker edges, made uneven by noise. -->
+		<svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+			<filter id={ringId} x="-5%" y="-5%" width="110%" height="110%">
+				<feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed={ringSeed} />
+				<feDisplacementMap
+					in="SourceGraphic"
+					scale="3.5"
+					xChannelSelector="R"
+					yChannelSelector="G"
+				/>
+			</filter>
+			<g filter={`url(#${ringId})`}>
+				<circle class="wash" cx="50" cy="50" r="48.6" />
+				<circle class="edge inner" cx="50" cy="50" r="46.9" />
+			</g>
+		</svg>
+	{/if}
 	{#each items as { symbol, style } (symbol)}
 		{#if onTap}
 			<button
 				type="button"
-				class={['symbol', { wrong: wrong === symbol, found: found === symbol }]}
+				class={['symbol', { found: found === symbol }]}
 				{style}
 				disabled={frozen}
-				onclick={() => onTap(symbol)}
+				onpointerdown={(e) => press(e, symbol)}
+				onclick={(e) => key(e, symbol)}
 			>
-				<span>{glyphs[symbol]}</span>
+				<img src={art[symbol].src} alt={art[symbol].name()} draggable="false" />
 			</button>
 		{:else}
 			<span class={['symbol', { found: found === symbol }]} {style}>
-				<span>{glyphs[symbol]}</span>
+				<img src={art[symbol].src} alt={art[symbol].name()} draggable="false" />
 			</span>
 		{/if}
 	{/each}
 	{#if frozen}
-		<div class="freeze" aria-live="polite">{frozenText}</div>
+		<div class="freeze" out:fade={{ duration: prefersReducedMotion.current ? 0 : 200 }}>
+			<span class="thaw" style:--left={frozenFraction}>
+				<svg class="flake" viewBox="0 0 24 24" aria-hidden="true">
+					<path
+						d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"
+					/>
+				</svg>
+			</span>
+		</div>
 	{/if}
 </div>
 
 <style>
+	/* A disc of cardstock resting on the sheet. */
 	.card {
 		position: relative;
 		width: 100%;
 		aspect-ratio: 1;
 		container-type: inline-size;
+		border-radius: 50%;
+		background:
+			radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.6), transparent 60%),
+			var(--texture-grain), var(--color-card);
+		box-shadow:
+			var(--shadow-lift),
+			inset 0 0 0 1px var(--color-ink-faint);
+		rotate: var(--tilt);
+		touch-action: none;
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
 	}
 
-	.border,
-	.face {
+	/*
+	 * Watercolor ring hugging the edge of the target, under the symbols (they stay inside 0.94 of the
+	 * radius). The brush runs past the edge and is cut by the card's round outline.
+	 */
+	.ring {
 		position: absolute;
-	}
-
-	.border {
 		inset: 0;
-		background: var(--color-accent);
+		width: 100%;
+		height: 100%;
+		clip-path: circle(50%);
+		fill: none;
+		pointer-events: none;
 	}
 
-	.face {
-		inset: 3.5%;
-		background: var(--color-text);
+	/* A light wash, with the pigment gathered at its two edges as it dries. */
+	.wash {
+		stroke: var(--color-coral);
+		stroke-width: 3.6;
+		opacity: 0.75;
 	}
 
-	.frozen .face,
-	.frozen .symbol {
-		filter: grayscale(1) brightness(0.7);
+	.edge {
+		stroke: color-mix(in srgb, var(--color-coral) 70%, var(--color-ink));
+		stroke-width: 0.6;
+		opacity: 0.45;
+	}
+
+	.edge.inner {
+		stroke-width: 0.45;
+		opacity: 0.35;
 	}
 
 	.symbol {
@@ -120,56 +199,109 @@
 		border-radius: 50%;
 		background: transparent;
 		transform: translate(-50%, -50%);
-		font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+		/* 1em is the glyph box: the layout sizes it, the sticker edge scales with it. */
 		font-size: var(--size);
-		line-height: 1;
 		cursor: pointer;
-		user-select: none;
-		-webkit-tap-highlight-color: transparent;
+		transition: background-color var(--duration-press) var(--ease-out);
 	}
 
-	.symbol span {
+	/* Die-cut sticker: a white edge and a soft shadow around the cut-out drawing.
+	   Fitted inside a 1em square, so it stays within the slot the layout reserved. */
+	.symbol img {
 		display: block;
+		width: 1em;
+		height: 1em;
+		object-fit: contain;
+		pointer-events: none;
 		transform: rotate(var(--rotation));
+		filter: drop-shadow(0.04em 0 0 var(--color-sticker))
+			drop-shadow(-0.04em 0 0 var(--color-sticker)) drop-shadow(0 0.04em 0 var(--color-sticker))
+			drop-shadow(0 -0.04em 0 var(--color-sticker))
+			drop-shadow(0 0.04em 0.05em rgb(43 42 51 / 0.25));
 	}
 
 	.symbol:disabled {
 		cursor: default;
 	}
 
-	.wrong,
-	.frozen .wrong {
-		box-shadow: 0 0 0 4px var(--color-accent);
-		filter: none;
-	}
-
 	.found {
-		animation: found 400ms ease-out;
+		animation: found var(--duration-pop) var(--ease-out);
 	}
 
 	@keyframes found {
 		from {
-			box-shadow: 0 0 0 12px var(--color-accent);
+			background: var(--color-success);
+			box-shadow: 0 0 0 3px var(--color-mint-deep);
 		}
 		to {
-			box-shadow: 0 0 0 0 transparent;
+			background: transparent;
+			box-shadow: 0 0 0 12px transparent;
 		}
 	}
 
+	/*
+	 * Frozen: a sheet of frosted ice over the card. The symbols blur behind it, light catches its
+	 * top left, and its rim is frosted white with a blue glow inside.
+	 */
 	.freeze {
 		position: absolute;
 		inset: 0;
 		display: grid;
 		place-items: center;
-		color: var(--color-text);
-		font-size: 16cqi;
-		font-weight: bold;
-		text-shadow: 0 0 8px var(--color-shadow);
+		border-radius: 50%;
+		background:
+			linear-gradient(
+				135deg,
+				color-mix(in srgb, var(--color-sticker) 60%, transparent),
+				transparent 45%
+			),
+			var(--texture-grain), color-mix(in srgb, var(--color-freeze) 60%, transparent);
+		box-shadow:
+			inset 0 0 0 4px color-mix(in srgb, var(--color-sticker) 75%, transparent),
+			inset 0 0 8cqi color-mix(in srgb, var(--color-ice-deep) 40%, transparent);
+		backdrop-filter: blur(3px) saturate(0.6);
 		pointer-events: none;
+		animation: frost 350ms var(--ease-spring);
+	}
+
+	/* A disc of card with a snowflake, circled by a blue ring that thaws away clockwise. */
+	.thaw {
+		display: grid;
+		place-items: center;
+		width: 26cqi;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background:
+			radial-gradient(closest-side, var(--color-card) 82%, transparent 83%),
+			conic-gradient(
+				var(--color-ice-deep) calc(var(--left) * 1turn),
+				color-mix(in srgb, var(--color-ice-deep) 15%, transparent) 0
+			);
+		box-shadow: var(--shadow-lift);
+	}
+
+	/* Smaller than the disc and a lighter blue than the ring: decoration, the ring tells the time. */
+	.flake {
+		width: 44%;
+		height: 44%;
+		fill: none;
+		stroke: color-mix(in srgb, var(--color-ice-deep) 50%, var(--color-ice));
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	/* The ice snaps on: a quick frost from slightly larger. */
+	@keyframes frost {
+		from {
+			opacity: 0;
+			scale: 1.06;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.found {
+		.found,
+		.freeze {
 			animation: none;
 		}
 	}

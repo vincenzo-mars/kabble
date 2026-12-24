@@ -1,26 +1,118 @@
-/* Design tokens: the single source for colors, spacing and type. Components use var(--...) only. */
-/* Palette sampled from a reference image: night sky over a red-lit desert. */
+/* Design tokens: the single source for colors, spacing, shape, motion and type. Components use var(--...) only. */
+/* Paper collage: ivory sheet, dark ink, pastel fills. Text is ink: pastels are fills, never text color.
+   Only exceptions: white labels on painted buttons and page titles, over an ink scrim, and the white number on the record trophy. */
 
 :root {
-	/* Colors */
-	--color-bg: #0a1b2e; /* night sky */
-	--color-surface: #162434; /* sky at the horizon */
-	--color-shadow: #121721; /* rock silhouette */
-	--color-text: #e4f5fe; /* starlight */
-	/* Contrast on bg 3.6:1: large text and UI only, never body text (WCAG 1.4.3, 1.4.11). */
-	--color-accent: #d23542; /* red light */
-	--color-accent-dark: #6d101f; /* red ground */
+	/* Paper and ink */
+	--color-paper: #f5efe2; /* the sheet behind everything */
+	--color-card: #fffcf5; /* cardstock: cards, labels, buttons */
+	--color-sticker: #ffffff; /* cut-out edge around symbols */
+	--color-ink: #2b2a33; /* 12.4:1 on paper */
+	--color-ink-soft: #5f5b68; /* secondary text, 5.8:1 on paper */
+	--color-ink-faint: rgb(43 42 51 / 0.12); /* hairlines, empty tracks */
+	--color-ink-inverse: #ffffff; /* labels on painted buttons and page titles only */
+	--color-scrim: rgb(
+		43 42 51 / 0.6
+	); /* between a painting and its white label: 4:1 even over white, 5:1 over peach */
+	--color-veil: rgb(
+		255 252 245 / 0.82
+	); /* cardstock over a painting, under ink text: 9:1 even over black */
 
-	/* Spacing: multiples of the pixel grid unit */
+	/* Pastels: fills under ink text (ink on each is 8:1 or more) */
+	--color-mint: #bfe5cf;
+	--color-coral: #f5b5a8;
+	--color-ice: #cfe6f4;
+	--color-butter: #f8e3a3;
+	--color-peach: #f9c9a3;
+	--color-sky: #c6dbf2;
+	--color-lilac: #dccbef;
+	/* Deep tones for thin strokes on cards, 3:1 or more (WCAG 1.4.11) */
+	--color-mint-deep: #2f7d55;
+	--color-ice-deep: #2f6f96;
+	/* Gold: the record trophy, under a white number with an ink shadow */
+	--color-gold: #d9a12b;
+
+	/* Meaning */
+	--color-success: var(--color-mint);
+	--color-error: var(--color-coral);
+	--color-freeze: var(--color-ice);
+	--color-warning: var(--color-butter);
+	--color-action: var(--color-peach);
+	--color-level-stroll: var(--color-mint);
+	--color-level-easy: var(--color-sky);
+	--color-level-original: var(--color-peach);
+	--color-level-kareniano: var(--color-lilac);
+	--color-record: var(--color-gold);
+
+	/* Paper grain: SVG noise in ink, tiled */
+	--texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.16 0 0 0 0 0.2 0.1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+	/* Coarser, stronger grain for the sheet behind everything */
+	--texture-grain-sheet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.16 0 0 0 0 0.2 0.28 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+	/* Shadows: paper resting on paper */
+	--shadow-rest: 0 1px 1px rgb(43 42 51 / 0.08), 0 3px 8px rgb(43 42 51 / 0.1);
+	--shadow-lift: 0 2px 2px rgb(43 42 51 / 0.08), 0 8px 20px rgb(43 42 51 / 0.14);
+	--shadow-pressed: 0 1px 1px rgb(43 42 51 / 0.1);
+
+	/* Shape */
+	--radius-1: 8px;
+	--radius-2: 16px;
+	--radius-round: 999px;
+	--touch-min: 48px; /* above the 44px minimum (WCAG 2.5.5) */
+	--touch-small: 40px; /* secondary controls: above the 24px minimum (WCAG 2.5.8) */
+
+	/* Spacing: 4px grid */
 	--unit: 4px;
 	--space-1: calc(var(--unit) * 1);
 	--space-2: calc(var(--unit) * 2);
+	--space-3: calc(var(--unit) * 3);
 	--space-4: calc(var(--unit) * 4);
+	--space-6: calc(var(--unit) * 6);
 	--space-8: calc(var(--unit) * 8);
+	--width-screen: 26rem; /* content column, centered */
+
+	/* Motion: damped spring sampled from 1 - e^(-6t) cos(9t), same curve as springOut() in src/lib/ui/motion.ts */
+	--ease-spring: linear(
+		0,
+		0.333,
+		0.659,
+		0.911,
+		1.068,
+		1.14,
+		1.149,
+		1.122,
+		1.081,
+		1.041,
+		1.01,
+		0.991,
+		0.983,
+		0.982,
+		0.985,
+		0.99,
+		0.995,
+		0.999,
+		1.001,
+		1.002,
+		1
+	);
+	--ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+	--duration-press: 120ms;
+	--duration-pop: 450ms;
+	--duration-stage: 550ms; /* the wordmark moving between the home and the inner menus */
+	--duration-intro: 1000ms; /* the wordmark rising from the middle of the screen, on the first visit */
 
 	/* Type */
-	--font-body: ui-monospace, monospace;
-	--font-size-base: 16px;
+	--font-body: 'Nunito Variable', system-ui, sans-serif;
+	--font-hand: 'Patrick Hand', 'Nunito Variable', system-ui, sans-serif;
+	--font-size-base: 17px;
+	--font-size-title: 44px;
+	/*
+	 * The home's name, as large as the screen allows: as wide as 33vw, and as tall as the room the menu
+	 * leaves (the menu and the footer take about 495px, the wordmark about 2.3 times its size), so the
+	 * home never scrolls.
+	 */
+	--font-size-wordmark: clamp(64px, min(33vw, (100dvh - 495px) / 2.3), 184px);
+	--font-size-wordmark-compact: clamp(56px, 16vw, 104px); /* the same name over the inner menus */
 }
 
 /* Base */
@@ -28,15 +120,24 @@
 body {
 	margin: 0;
 	min-height: 100dvh;
-	background: var(--color-bg);
-	color: var(--color-text);
+	background: var(--texture-grain-sheet), var(--color-paper);
+	color: var(--color-ink);
 	font-family: var(--font-body);
 	font-size: var(--font-size-base);
+	line-height: 1.4;
 	/* Disable double-tap zoom delay on mobile */
 	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
 }
 
-img {
-	/* Keep pixel art sharp when scaled */
-	image-rendering: pixelated;
+h1,
+h2 {
+	font-family: var(--font-hand);
+	font-weight: 400;
+	line-height: 1.1;
+}
+
+:focus-visible {
+	outline: 3px solid var(--color-ink);
+	outline-offset: 3px;
 }

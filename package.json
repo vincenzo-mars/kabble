@@ -1,5 +1,5 @@
 {
-	"name": "phoebble",
+	"name": "kabble",
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
@@ -58,6 +58,8 @@
 		}
 	},
 	"dependencies": {
+		"@fontsource-variable/nunito": "^5.3.1",
+		"@fontsource/patrick-hand": "^5.3.1",
 		"@supabase/supabase-js": "^2.120.1"
 	}
 }
