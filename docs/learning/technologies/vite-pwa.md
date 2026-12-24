@@ -4,7 +4,7 @@ tags: [technology, framework]
 
 # @vite-pwa/sveltekit
 
-Removed until the PWA step: v2 was rewritten for SvelteKit 3 and its docs were still being updated. Reinstall at the current version before the first release.
+Not adopted: v2 was rewritten for SvelteKit 3 and its docs were not aligned. The PWA uses SvelteKit's own service worker and a static manifest instead (see `docs/architecture.md`).
 
 Vite PWA integration for SvelteKit. Generates the web app manifest (name, icons, orientation) and a service worker (a script that intercepts network requests and serves cached files), making the game installable and playable offline.
 Sources:
@@ -15,3 +15,4 @@ Sources:
 ## Related
 
 - [Service worker](../glossary/service-worker.md)
+- [PWA](../glossary/pwa.md)
