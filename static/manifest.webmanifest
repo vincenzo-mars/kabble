@@ -1,0 +1,22 @@
+{
+	"name": "Ka'bble",
+	"short_name": "Ka'bble",
+	"description": "Trova il simbolo in comune tra due carte.",
+	"lang": "it",
+	"start_url": "./",
+	"scope": "./",
+	"display": "standalone",
+	"orientation": "portrait",
+	"background_color": "#f5efe2",
+	"theme_color": "#f5efe2",
+	"icons": [
+		{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+		{ "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+		{
+			"src": "icons/maskable-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	]
+}

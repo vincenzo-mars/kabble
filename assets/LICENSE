@@ -10,11 +10,10 @@ Full legal code: https://creativecommons.org/licenses/by-nc/4.0/legalcode
 Applies to:
   - assets/**
   - src/lib/assets/**
+  - static/icons/** and static/favicon.png (app icons drawn from the symbols)
 
 Does not apply to:
   - assets/third-party/**: each asset keeps its own license, listed in
     assets/third-party/README.md
-  - src/lib/assets/favicon.svg: Svelte logo from the SvelteKit template,
-    placeholder to replace
 
 Source code is licensed separately under the MIT License: see /LICENSE.
