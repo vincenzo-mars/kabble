@@ -1,19 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '#lib/game/random.ts';
-import {
-	alphaReach,
-	glyphSide,
-	layoutCard,
-	MIN_R,
-	SQUARE_REACH,
-	STICKER,
-	type Slot
-} from './layout';
+import { alphaReach, glyphSide, layoutCard, MIN_R, SQUARE_REACH, type Slot } from './layout';
 
 /** Radius (card radius = 1) of the circle a drawing sweeps at any rotation, sticker edge included. */
 function sweep(slot: Slot, reach: number): number {
 	const side = 2 * glyphSide(slot, reach);
-	return side * reach * STICKER;
+	return side * reach;
 }
 
 describe('layoutCard', () => {
@@ -62,7 +54,7 @@ describe('layoutCard', () => {
 describe('glyphSide', () => {
 	it('gives a round drawing a bigger box than a square one', () => {
 		const slot = { r: 0.3, scale: 1 };
-		expect(glyphSide(slot, 0.5)).toBeCloseTo(glyphSide(slot, SQUARE_REACH) * Math.SQRT2);
+		expect(glyphSide(slot, 0.5)).toBeCloseTo(glyphSide(slot, Math.SQRT1_2) * Math.SQRT2);
 	});
 });
 
@@ -77,5 +69,13 @@ describe('alphaReach', () => {
 		alpha[5 * 10 + 5] = 255;
 		alpha[0] = 10;
 		expect(alphaReach(alpha, 10, 10)).toBeCloseTo(Math.SQRT2 / 10);
+	});
+
+	it('skips a soft shadow under a higher threshold', () => {
+		const alpha = new Array<number>(10 * 10).fill(0);
+		alpha[5 * 10 + 5] = 255;
+		alpha[9 * 10 + 5] = 64;
+		expect(alphaReach(alpha, 10, 10, 96)).toBeCloseTo(Math.SQRT2 / 10);
+		expect(alphaReach(alpha, 10, 10)).toBeGreaterThan(Math.SQRT2 / 10);
 	});
 });

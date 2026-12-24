@@ -31,3 +31,15 @@ export function menuMusic(screen: boolean, afterMatch = false): void {
 export function play(name: Sound, delay = 0): void {
 	if (!sound.muted) playTake(name, delay);
 }
+
+/** Seconds left at which a timed match starts ticking. */
+const TICK_FROM = 5;
+
+/**
+ * The clock's last seconds: a tick from 5 down to 2, a different one on the last. Called once per
+ * whole second left (a derived value), so each second ticks once.
+ */
+export function tickDown(seconds: number): void {
+	if (seconds < 1 || seconds > TICK_FROM) return;
+	play(seconds === 1 ? 'tick-last' : 'tick');
+}

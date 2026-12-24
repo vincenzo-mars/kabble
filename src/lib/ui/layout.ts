@@ -12,35 +12,42 @@ export interface Slot {
 
 /** Touch area of at least 44 px on a card of about 300 px (small phones): 0.17 * 300 = 51. */
 export const MIN_R = 0.17;
-/** The sticker edge (0.04em per side) widens the drawing's reach by 8%. */
-export const STICKER = 1.08;
-/** Reach of a drawing that fills its whole square box: half the diagonal. */
-export const SQUARE_REACH = Math.SQRT1_2;
+/**
+ * Reach of a drawing that fills its whole square box, with its sticker edge (0.04em per side,
+ * baked into the images): half the diagonal, 8% wider.
+ */
+export const SQUARE_REACH = Math.SQRT1_2 * 1.08;
 /** Alpha above this counts as drawing: fainter pixels give a sticker edge too faint to matter. */
 const OPAQUE = 24;
 
 /**
  * Side of a drawing's square box, as a fraction of the card width. `reach` is how far the drawing
- * gets from the box center, as a fraction of the side: turned at any angle it sweeps a circle of
- * radius side * reach * STICKER = r * scale, inside its own slot. Slots never overlap, so drawings
- * never overlap, and round drawings (small reach) get a bigger box than square ones.
+ * gets from the box center, sticker edge included, as a fraction of the side: turned at any angle
+ * it sweeps a circle of radius side * reach = r * scale, inside its own slot. Slots never overlap,
+ * so drawings never overlap, and round drawings (small reach) get a bigger box than square ones.
  */
 export function glyphSide(slot: Pick<Slot, 'r' | 'scale'>, reach: number): number {
-	return (slot.r * slot.scale) / (2 * reach * STICKER);
+	return (slot.r * slot.scale) / (2 * reach);
 }
 
 /**
  * Farthest opaque pixel corner from the image center, as a fraction of the image's longer side
- * (the side `object-fit: contain` stretches to the box). `alpha` holds one byte per pixel.
+ * (the side `object-fit: contain` stretches to the box). `alpha` holds one byte per pixel; pixels
+ * up to `opaque` do not count.
  */
-export function alphaReach(alpha: ArrayLike<number>, width: number, height: number): number {
+export function alphaReach(
+	alpha: ArrayLike<number>,
+	width: number,
+	height: number,
+	opaque = OPAQUE
+): number {
 	const cx = width / 2;
 	const cy = height / 2;
 	let reach = 0;
 	for (let y = 0; y < height; y++) {
 		const dy = Math.max(Math.abs(y - cy), Math.abs(y + 1 - cy));
 		for (let x = 0; x < width; x++) {
-			if (alpha[y * width + x] <= OPAQUE) continue;
+			if (alpha[y * width + x] <= opaque) continue;
 			const dx = Math.max(Math.abs(x - cx), Math.abs(x + 1 - cx));
 			reach = Math.max(reach, Math.hypot(dx, dy));
 		}

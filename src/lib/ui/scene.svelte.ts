@@ -25,13 +25,15 @@ export const ART_SLICES = {
 	buttons: [15, 18],
 	/** Home, inside Solo: Rush, Infinita. */
 	modes: [18, 20],
+	/** The level sheets; on the home, where they never show, Versus borrows two for Corsa and A tempo. */
 	levels: [20, 24],
 	/** The taped title and the card of every inner page. */
 	title: [24, 25],
 	card: [25, 26],
-	/** The match: the three countdown cards and the time tape. */
-	countdown: [26, 29],
-	tape: [29, 30],
+	/** The match: the time tape. */
+	tape: [26, 27],
 	/** The end of a match: the score card, the two buttons, the new record tape. */
-	result: [30, 34]
+	result: [27, 31],
+	/** Home: the sheet under Corsa and A tempo (the Versus label is in `buttons`). */
+	versus: [31, 32]
 } as const;

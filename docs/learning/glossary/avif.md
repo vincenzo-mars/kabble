@@ -18,3 +18,4 @@ Sources:
 - [Vite](../technologies/vite.md)
 - [SVG filter](svg-filter.md)
 - [Alpha channel](alpha-channel.md)
+- [Rasterization](rasterization.md)

@@ -21,10 +21,11 @@ test.describe('with a name', () => {
 		await page.goto('/');
 		// The wordmark's letters are decorative; the name is read once from hidden text.
 		await expect(page.getByRole('heading', { level: 1, name: "Ka'bble" })).toBeVisible();
-		// Solo holds Rush and Endless; Versus and Leaderboard are marked coming soon.
+		// Solo holds Rush and Endless, Versus holds Race and Timed; Leaderboard is coming soon.
 		await expect(page.getByRole('heading', { level: 2, name: 'Solo' })).toBeVisible();
-		await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(2);
-		await expect(page.locator('[aria-disabled="true"]')).toHaveCount(2);
+		await expect(page.getByRole('heading', { level: 2, name: 'Versus' })).toBeVisible();
+		await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(4);
+		await expect(page.locator('[aria-disabled="true"]')).toHaveCount(1);
 		// Settings are hidden for now: the language follows the browser.
 		await expect(page.getByRole('link', { name: 'Settings' })).toHaveCount(0);
 		await page.getByRole('link', { name: /^Endless/ }).click();

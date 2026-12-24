@@ -17,3 +17,4 @@ Sources:
 
 - [Node.js](../technologies/nodejs.md)
 - [requestAnimationFrame](request-animation-frame.md)
+- [Multi-touch](multi-touch.md)

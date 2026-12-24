@@ -4,7 +4,7 @@ import menuMusic from '../assets/music/menu.mp3?url';
 import { onsetSeconds } from './onset';
 
 export type Sound =
-	'click' | 'correct' | 'deal' | 'wrong' | 'shuffle' | 'tick' | 'time-up' | 'record';
+	'click' | 'correct' | 'deal' | 'wrong' | 'shuffle' | 'tick' | 'tick-last' | 'time-up' | 'record';
 
 /** Volume per sound, 1 = as exported. The new card stays under the found one. */
 const GAIN: Partial<Record<Sound, number>> = { deal: 0.25, shuffle: 0.5 };
