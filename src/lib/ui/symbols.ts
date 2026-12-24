@@ -3,12 +3,20 @@ import { m } from '#lib/paraglide/messages.js';
 import { alphaReach, SQUARE_REACH } from './layout';
 
 export interface SymbolArt {
+	/** The plain drawing: wordmark, corners and painted washes. */
 	src: string;
+	/** The same drawing with its sticker edge and shadow baked in: the cards. */
+	sticker: string;
 	name: () => string;
 }
 
-// Web copies of assets/symbols/<n>.png (320px AVIF); symbol id n-1 is file n.
+// Web copies of assets/symbols/<n>.png (320px AVIF), and the same with the sticker edge baked in
+// (scripts/bake-stickers.js); symbol id n-1 is file n.
 const files = import.meta.glob<string>('../assets/symbols/*.avif', {
+	eager: true,
+	import: 'default'
+});
+const stickers = import.meta.glob<string>('../assets/stickers/*.avif', {
 	eager: true,
 	import: 'default'
 });
@@ -53,9 +61,18 @@ const names = [
 
 export const SYMBOLS: readonly SymbolArt[] = names.map((name, i) => {
 	const src = files[`../assets/symbols/${i + 1}.avif`];
-	if (!src) throw new Error(`Missing art for symbol ${i + 1}`);
-	return { src, name };
+	const sticker = stickers[`../assets/stickers/${i + 1}.avif`];
+	if (!src || !sticker) throw new Error(`Missing art for symbol ${i + 1}`);
+	return { src, sticker, name };
 });
+
+/**
+ * The images carry their sticker edge and shadow, baked in by scripts/bake-stickers.js: each one is
+ * the drawing's 1em box plus this margin per side, in em.
+ */
+export const STICKER_MARGIN = 0.16;
+/** Above the baked shadow (25% ink, alpha 64 at most), below the white edge: the edge counts, the shadow does not. */
+const STICKER_OPAQUE = 96;
 
 /** Measured reach of each drawing (see `glyphSide`), by symbol id. */
 const reaches = new SvelteMap<number, number>();
@@ -66,15 +83,15 @@ export function reachOf(id: number): number {
 }
 
 /**
- * Loads every drawing and measures how far it reaches from its center. Browser only.
+ * Loads every sticker (the cards' images) and measures how far it reaches from its center. Browser only.
  * One drawing at a time, handing the main thread back in between: reading pixels is synchronous,
  * and all 35 at once would freeze the page's animations for a moment.
  */
 export async function measureSymbols(): Promise<void> {
-	for (const [id, { src }] of SYMBOLS.entries()) {
+	for (const [id, { sticker }] of SYMBOLS.entries()) {
 		if (reaches.has(id)) continue;
 		const image = new Image();
-		image.src = src;
+		image.src = sticker;
 		try {
 			await image.decode();
 		} catch (error) {
@@ -88,7 +105,9 @@ export async function measureSymbols(): Promise<void> {
 		const rgba = context.getImageData(0, 0, width, height).data;
 		const alpha = new Uint8Array(width * height);
 		for (let i = 0; i < alpha.length; i++) alpha[i] = rgba[i * 4 + 3];
-		reaches.set(id, alphaReach(alpha, width, height));
+		// Measured on the whole image, then brought back to the drawing's 1em box.
+		const reach = alphaReach(alpha, width, height, STICKER_OPAQUE) * (1 + 2 * STICKER_MARGIN);
+		reaches.set(id, reach);
 		await new Promise((done) => setTimeout(done));
 	}
 }

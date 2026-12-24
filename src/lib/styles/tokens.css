@@ -108,10 +108,10 @@
 	--font-size-title: 44px;
 	/*
 	 * The home's name, as large as the screen allows: as wide as 33vw, and as tall as the room the menu
-	 * leaves (the menu and the footer take about 495px, the wordmark about 2.3 times its size), so the
-	 * home never scrolls.
+	 * leaves (the menu, Solo and Versus, and the footer take about 600px, the wordmark about 2.3 times
+	 * its size), so the home never scrolls.
 	 */
-	--font-size-wordmark: clamp(64px, min(33vw, (100dvh - 495px) / 2.3), 184px);
+	--font-size-wordmark: clamp(64px, min(33vw, (100dvh - 600px) / 2.3), 184px);
 	--font-size-wordmark-compact: clamp(56px, 16vw, 104px); /* the same name over the inner menus */
 }
 

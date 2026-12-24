@@ -58,3 +58,6 @@ export function discard(
 export function tilt(random: () => number = Math.random, max = 2): number {
 	return (random() * 2 - 1) * max;
 }
+
+/** Countdown cards, top of the pile first: each second the top one is thrown away. */
+export const COUNTDOWN_CARDS = [3, 2, 1];

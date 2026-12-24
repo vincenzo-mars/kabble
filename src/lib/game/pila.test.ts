@@ -82,6 +82,11 @@ describe('timeLeft', () => {
 		expect(timeLeft(next, 1_000)).toBe(infinita.startMs - 1_000 + infinita.bonusMs);
 	});
 
+	it('gives back 3 s a point in Infinita Kareniano, 2 s elsewhere', () => {
+		expect(PRESETS.infinita.kareniano.bonusMs).toBe(3_000);
+		expect(PRESETS.infinita.original.bonusMs).toBe(2_000);
+	});
+
 	it('never holds more than the Infinita cap', () => {
 		let state = start(infinita);
 		for (let i = 0; i < 10; i++) state = score(state, 100).state;
