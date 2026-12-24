@@ -5,7 +5,7 @@
 		/** Already resolved with resolve() from $app/paths. Renders a link instead of a button. */
 		href?: string;
 		onclick?: () => void;
-		icon: 'back' | 'settings' | 'close' | 'sound-on' | 'sound-off';
+		icon: 'back' | 'settings' | 'close' | 'sound-on' | 'sound-off' | 'install';
 		/** Accessible name: the icon has no text. */
 		label: string;
 		/** A toggle (button only): on or off, announced to screen readers. */
@@ -26,6 +26,10 @@
 			<path d="M4 12h16.5" />
 		{:else if icon === 'close'}
 			<path d="M6 6l12 12M18 6 6 18" />
+		{:else if icon === 'install'}
+			<!-- An arrow down into a tray: get the app. -->
+			<path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5" />
+			<path d="M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15" />
 		{:else if icon === 'sound-on' || icon === 'sound-off'}
 			<path d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z" />
 			{#if icon === 'sound-on'}
