@@ -9,27 +9,21 @@
 	import { browserStorage, readBest, saveBest } from '#lib/storage/best.ts';
 	import Card from './Card.svelte';
 	import { layoutCard, type Slot } from './layout';
-	import { discard, paperIn, tilt } from './motion';
+	import Countdown from './Countdown.svelte';
+	import { COUNTDOWN_CARDS, paperIn, tilt } from './motion';
 	import { measureSymbols, SYMBOLS } from './symbols';
 	import IconButton from './IconButton.svelte';
 	import PaperButton from './PaperButton.svelte';
 	import { ART_SLICES, scene } from './scene.svelte';
-	import { play as playSound } from './sound.svelte';
+	import { play as playSound, tickDown } from './sound.svelte';
+	import ScoreFlower from './ScoreFlower.svelte';
 	import Screen from './Screen.svelte';
 	import TimeBar from './TimeBar.svelte';
 
 	const COUNTDOWN_MS = 3000;
-	/** Countdown cards, top of the pile first: each second the top one is thrown away. */
-	const COUNTDOWN_CARDS = [3, 2, 1];
-	const DISCARD_MS = 450;
 	/** The opening deal, while the last countdown card is thrown away: bar first, then the cards. */
 	const DEAL_MS = 450;
 	const DEAL_DELAYS = { target: 120, hand: 240 };
-	/** The score sits in a mint paper flower: eight round petals around a disc. */
-	const FLOWER_PETALS = Array.from({ length: 8 }, (_, i) => {
-		const angle = (i / 8) * 2 * Math.PI;
-		return [28 + 17 * Math.cos(angle), 28 + 17 * Math.sin(angle)];
-	});
 	/** Short on purpose: the timer keeps running during the animation. */
 	const MOVE_MS = 300;
 	/** Fixed tilts for the level sheets: random ones would jump on every visit. */
@@ -195,6 +189,15 @@
 		if (phase === 'countdown' && countdownNumber < COUNTDOWN_CARDS[0]) playSound('tick');
 	});
 
+	// The last 5 seconds of a Rush tick, the last one differently. Not in Infinita: there the clock
+	// is short all the time, and a point winds it back up.
+	const lastSeconds = $derived(
+		phase === 'playing' && mode === 'rush' && match ? Math.ceil(timeLeft(match, now) / 1000) : null
+	);
+	$effect(() => {
+		if (lastSeconds !== null) tickDown(lastSeconds);
+	});
+
 	// Load and measure every drawing while the player picks a level, so the first cards never show holes.
 	$effect(() => {
 		measureSymbols().catch((error: unknown) => console.error('Symbol measuring failed', error));
@@ -256,27 +259,15 @@
 		{/snippet}
 	</Screen>
 {:else if phase === 'countdown'}
-	<div class="countdown">
-		<div class="quit">
+	<!-- Laid out like the match: a bar as tall as its own, then the deck as big as one of its cards. -->
+	<div class={['countdown', { wide: wide.current }]}>
+		<div class="hud">
 			<IconButton icon="close" onclick={quit} label={m.pila_quit()} />
+			<span class="hud-room" aria-hidden="true"></span>
 		</div>
 		<span class="visually-hidden" aria-live="assertive">{countdownNumber}</span>
-		<div class="deck" aria-hidden="true">
-			{#each COUNTDOWN_CARDS.filter((n) => n <= countdownNumber) as n (n)}
-				<span
-					class="count-card"
-					style:z-index={n}
-					style:--depth={countdownNumber - n}
-					style:--wash={wash(ART_SLICES.countdown[0] + COUNTDOWN_CARDS.indexOf(n))}
-					out:discard|global={{
-						x: n % 2 ? '130vw' : '-130vw',
-						rotate: n % 2 ? 35 : -35,
-						duration: prefersReducedMotion.current ? 0 : DISCARD_MS
-					}}
-				>
-					{n}
-				</span>
-			{/each}
+		<div class="table">
+			<Countdown value={countdownNumber} />
 		</div>
 	</div>
 {:else if phase === 'playing' && match}
@@ -295,13 +286,7 @@
 					{...mode === 'infinita' ? INFINITA_ALERTS : {}}
 				/>
 			</div>
-			<span class="score" aria-label={m.pila_score()}>
-				<svg viewBox="0 0 56 56" aria-hidden="true">
-					{#each FLOWER_PETALS as [cx, cy], i (i)}<circle {cx} {cy} r="9.5" />{/each}
-					<circle cx="28" cy="28" r="19" />
-				</svg>
-				{#key match.score}<span class="score-value">{match.score}</span>{/key}
-			</span>
+			<ScoreFlower value={match.score} label={m.pila_score()} />
 		</header>
 		<div class="area target">
 			{#key round}
@@ -483,23 +468,52 @@
 		line-height: 1;
 	}
 
-	/* Over the match, so the last card can be thrown away while the cards are dealt under it. */
+	/*
+	 * Over the match, so the last card can be thrown away while the cards are dealt under it.
+	 * The same box as .play: its quit button meets the match bar's, its deck the cards' size.
+	 */
 	.countdown {
 		position: fixed;
 		inset: 0;
 		z-index: 3;
 		display: grid;
-		place-items: center;
+		grid-template-rows: auto 1fr;
+		gap: var(--space-2);
+		width: min(100%, 40rem);
+		margin: 0 auto;
+		padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-1)
+			max(var(--space-2), env(safe-area-inset-bottom));
+		box-sizing: border-box;
 		pointer-events: none;
 	}
 
-	/* Where the match bar puts its own: the two meet while the cards are dealt. */
-	.quit {
-		position: absolute;
-		top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--space-2));
-		left: calc(var(--space-1) + var(--space-3));
-		z-index: 4;
+	.countdown.wide {
+		width: min(100%, 90rem);
+		padding-inline: var(--space-8);
+	}
+
+	.countdown .hud {
 		pointer-events: auto;
+	}
+
+	/* As tall as the score flower, the tallest piece of the match bar. */
+	.hud-room {
+		width: 56px;
+		height: 56px;
+		margin-left: auto;
+	}
+
+	/* The room of both card areas: one card is half of it (minus the gap and the pile), or half its width side by side. */
+	.table {
+		display: grid;
+		place-items: center;
+		min-height: 0;
+		container-type: size;
+		--deck-size: min(100cqw, calc((100cqh - var(--space-2)) / 2 - 14px));
+	}
+
+	.wide .table {
+		--deck-size: min(calc((100cqw - var(--space-8)) / 2), calc(100cqh - 14px));
 	}
 
 	.visually-hidden {
@@ -509,40 +523,6 @@
 		overflow: hidden;
 		clip-path: inset(50%);
 		white-space: nowrap;
-	}
-
-	/* A pile of three cards: each second the top one is thrown away and the next comes up. */
-	.deck {
-		display: grid;
-		width: min(80vw, 60vh);
-		aspect-ratio: 1;
-	}
-
-	.count-card {
-		grid-area: 1 / 1;
-		display: grid;
-		place-items: center;
-		border-radius: 50%;
-		/* Painted like the menu buttons: a drawing under a scrim, the number in white. */
-		background:
-			var(--texture-grain),
-			linear-gradient(var(--color-scrim), var(--color-scrim)),
-			var(--wash) center / 110% auto no-repeat,
-			var(--color-card);
-		box-shadow:
-			var(--shadow-lift),
-			inset 0 0 0 1px var(--color-ink-faint);
-		color: var(--color-ink-inverse);
-		text-shadow: 0 2px 4px var(--color-ink);
-		font-family: var(--font-hand);
-		font-size: min(48vw, 36vh);
-		line-height: 1;
-		/* Cards lower in the pile sit a little lower and askew. */
-		translate: 0 calc(var(--depth) * 10px);
-		rotate: calc(var(--depth) * 4deg - 2deg);
-		transition:
-			translate var(--duration-pop) var(--ease-spring),
-			rotate var(--duration-pop) var(--ease-spring);
 	}
 
 	@keyframes land {
@@ -591,48 +571,6 @@
 
 	.time {
 		flex: 1;
-	}
-
-	/* A mint paper flower sticker with the score on it; the +1 is the same mint. */
-	.score {
-		display: grid;
-		place-items: center;
-		width: 56px;
-		height: 56px;
-		font-family: var(--font-hand);
-		font-size: 26px;
-		font-variant-numeric: tabular-nums;
-		line-height: 1;
-		rotate: 8deg;
-	}
-
-	.score svg,
-	.score-value {
-		grid-area: 1 / 1;
-	}
-
-	.score svg {
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-		fill: var(--color-success);
-		/* Die-cut white edge and a soft shadow, like the drawings. */
-		filter: drop-shadow(1.5px 0 0 var(--color-sticker)) drop-shadow(-1.5px 0 0 var(--color-sticker))
-			drop-shadow(0 1.5px 0 var(--color-sticker)) drop-shadow(0 -1.5px 0 var(--color-sticker))
-			drop-shadow(0 2px 3px rgb(43 42 51 / 0.25));
-	}
-
-	.score-value {
-		/* Positioned: above the flower, whose shadow filter paints it on its own layer. */
-		position: relative;
-		display: block;
-		animation: pop var(--duration-pop) var(--ease-spring);
-	}
-
-	@keyframes pop {
-		from {
-			scale: 1.6;
-		}
 	}
 
 	.area {
@@ -812,14 +750,9 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.score-value,
 		.result-score,
 		.new-best {
 			animation: none;
-		}
-
-		.count-card {
-			transition: none;
 		}
 
 		/* Still shown, without movement. */
