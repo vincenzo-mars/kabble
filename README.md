@@ -1,8 +1,8 @@
-# Phoebble
+# Ka'bble
 
-Pixel-art "find the shared symbol" game for friends: solo against the clock or the CPU, 2 players on one screen, online versus later. Mobile first, playable on desktop.
+Paper-collage "find the shared symbol" game for friends: solo against the clock or the CPU, 2 players on one screen, online versus later. Mobile first, playable on desktop.
 
-Live: <https://vincenzo-mars.github.io/phoebble/>
+Live: <https://vincenzo-mars.github.io/kabble/>
 
 ## Stack
 
@@ -49,9 +49,8 @@ pnpm exec supabase stop
 
 ```
 src/lib/game/      pure game core, framework-free
-src/lib/ui/        game components and symbol layout
+src/lib/ui/        game components, shared screen pieces, symbol layout and motion
 src/lib/storage/   local best scores
-src/lib/mock/      placeholder emoji symbols
 src/lib/styles/    design tokens
 src/lib/assets/    images and audio imported by the code
 src/routes/        pages
