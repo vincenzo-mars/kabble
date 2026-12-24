@@ -115,11 +115,11 @@
 				onpointerdown={(e) => press(e, symbol)}
 				onclick={(e) => key(e, symbol)}
 			>
-				<img src={art[symbol].src} alt={art[symbol].name()} draggable="false" />
+				<img src={art[symbol].sticker} alt={art[symbol].name()} draggable="false" />
 			</button>
 		{:else}
 			<span class={['symbol', { found: found === symbol }]} {style}>
-				<img src={art[symbol].src} alt={art[symbol].name()} draggable="false" />
+				<img src={art[symbol].sticker} alt={art[symbol].name()} draggable="false" />
 			</span>
 		{/if}
 	{/each}
@@ -205,19 +205,19 @@
 		transition: background-color var(--duration-press) var(--ease-out);
 	}
 
-	/* Die-cut sticker: a white edge and a soft shadow around the cut-out drawing.
-	   Fitted inside a 1em square, so it stays within the slot the layout reserved. */
+	/* Die-cut sticker: the white edge and the soft shadow are baked into the images
+	   (scripts/bake-stickers.js), with STICKER_MARGIN (symbols.ts) of room per side: the image
+	   overflows the 1em square by that much, so the drawing itself fills the square. No CSS
+	   filter here: filters were most of the raster work during a match. */
 	.symbol img {
+		--margin: 0.16em;
 		display: block;
-		width: 1em;
-		height: 1em;
+		width: calc(1em + 2 * var(--margin));
+		height: calc(1em + 2 * var(--margin));
+		margin: calc(var(--margin) * -1);
 		object-fit: contain;
 		pointer-events: none;
 		transform: rotate(var(--rotation));
-		filter: drop-shadow(0.04em 0 0 var(--color-sticker))
-			drop-shadow(-0.04em 0 0 var(--color-sticker)) drop-shadow(0 0.04em 0 var(--color-sticker))
-			drop-shadow(0 -0.04em 0 var(--color-sticker))
-			drop-shadow(0 0.04em 0.05em rgb(43 42 51 / 0.25));
 	}
 
 	.symbol:disabled {
